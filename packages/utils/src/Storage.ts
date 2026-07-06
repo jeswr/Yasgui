@@ -32,10 +32,11 @@ export default class Storage {
           const quotaExceededError = e as QuotaExceededError;
           quotaExceededError.quotaExceeded = isQuotaExceeded(e);
           if (quotaExceededError.quotaExceeded && onQuotaExceeded) {
+            //the handler took care of the quota error (e.g. by clearing expired values), so don't rethrow
             onQuotaExceeded(e);
-          } else {
-            throw quotaExceededError;
+            return;
           }
+          throw quotaExceededError;
         }
         throw e;
       }
@@ -79,7 +80,10 @@ export default class Storage {
 function isQuotaExceeded(e: any) {
   var quotaExceeded = false;
   if (e) {
-    if (e.code) {
+    if (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED") {
+      // Modern browsers throw a DOMException with this name
+      quotaExceeded = true;
+    } else if (e.code) {
       switch (e.code) {
         case 22:
           quotaExceeded = true;
