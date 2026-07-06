@@ -12,5 +12,9 @@
     "noImplicitThis": false,
     "noUnusedLocals": false,
   },
-  "files": ["./packages/yasgui/typings-custom/main.d.ts", "./test/run.ts"]
+  "files": [
+    "./packages/yasgui/typings-custom/main.d.ts",
+    "./test/run.ts",
+    "./packages/utils/src/__tests__/storage-test.ts"
+  ]
 }
