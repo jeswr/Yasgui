@@ -85,7 +85,8 @@ export async function executeQuery(yasqe: Yasqe, config?: YasqeAjaxConfig): Prom
     if (populatedConfig.reqMethod === "POST") {
       fetchOptions.body = searchParams.toString();
     } else {
-      const url = new URL(populatedConfig.url);
+      //Resolve relative to the current page, so same-origin endpoints (e.g. "/sparql") work as well
+      const url = new URL(populatedConfig.url, window.location.href);
       searchParams.forEach((value, key) => {
         url.searchParams.append(key, value);
       });

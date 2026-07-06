@@ -200,7 +200,8 @@ export class Tab extends EventEmitter {
 
   private checkEndpointForCors(endpoint: string) {
     if (this.yasgui.config.corsProxy && !(endpoint in Yasgui.corsEnabled)) {
-      const askUrl = new URL(endpoint);
+      //Resolve relative to the current page, so same-origin endpoints (e.g. "/sparql") work as well
+      const askUrl = new URL(endpoint, window.location.href);
       askUrl.searchParams.append("query", "ASK {?x ?y ?z}");
       fetch(askUrl.toString())
         .then(() => {
@@ -507,7 +508,8 @@ export default Tab;
 
 // Return a URL that is safe to display
 const safeEndpoint = (endpoint: string): string => {
-  const url = new URL(endpoint);
+  //Resolve relative to the current page, so same-origin endpoints (e.g. "/sparql") work as well
+  const url = new URL(endpoint, window.location.href);
   return encodeURI(url.href);
 };
 
@@ -515,8 +517,10 @@ function getCorsErrorRenderer(tab: Tab) {
   return async (error: Parser.ErrorSummary): Promise<HTMLElement | undefined> => {
     if (!error.status) {
       // Only show this custom error if
+      //Resolve relative to the current page: same-origin endpoints (e.g. "/sparql") would otherwise
+      //throw here, breaking the rendering of any error without a status code (#41)
       const shouldReferToHttp =
-        new URL(tab.getEndpoint()).protocol === "http:" && window.location.protocol === "https:";
+        new URL(tab.getEndpoint(), window.location.href).protocol === "http:" && window.location.protocol === "https:";
       if (shouldReferToHttp) {
         const errorEl = document.createElement("div");
         const errorSpan = document.createElement("p");
