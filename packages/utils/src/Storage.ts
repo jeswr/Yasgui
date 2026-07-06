@@ -9,14 +9,17 @@ export interface ItemWrapper<V = {}> {
 interface QuotaExceededError extends Error {
   quotaExceeded?: boolean;
 }
+//Expiration is specified in seconds (and defaults to days), so scanning at most once a minute is more than enough
+const expiredKeysScanIntervalMs = 60 * 1000;
 export default class Storage {
   private namespace: string;
+  private lastExpiredKeysScan = 0;
   constructor(namespace: string) {
     this.namespace = namespace;
   }
   public set<V = {}>(key: string | undefined, val: any, expInSeconds: number, onQuotaExceeded: (e: any) => void) {
     if (!store.enabled) return; //this is probably in private mode. Don't run, as we might get Js errors
-    this.removeExpiredKeys();
+    this.removeExpiredKeysThrottled();
     if (key && val !== undefined) {
       //try to store string for dom objects (e.g. XML result). Otherwise, we might get a circular reference error when stringifying this
       if (val.documentElement) val = new XMLSerializer().serializeToString(val.documentElement);
@@ -47,11 +50,20 @@ export default class Storage {
   }
   removeExpiredKeys() {
     if (!store.enabled) return;
+    this.lastExpiredKeysScan = new Date().getTime();
     store.each((value: ItemWrapper, key: string) => {
       if (value && value.exp && new Date().getTime() / 1000 - value.time > value.exp) {
         this.remove(key);
       }
     });
+  }
+  /**
+   * Scanning the whole store deserializes every persisted value (including large query results),
+   * which is too expensive to repeat for every get/set. Rescan at most once a minute instead.
+   */
+  private removeExpiredKeysThrottled() {
+    if (new Date().getTime() - this.lastExpiredKeysScan < expiredKeysScanIntervalMs) return;
+    this.removeExpiredKeys();
   }
   removeAll() {
     if (!store.enabled) return; //this is probably in private mode. Don't run, as we might get Js errors
@@ -64,10 +76,15 @@ export default class Storage {
   get<V>(key?: string): V | undefined {
     if (!store.enabled) return; //this is probably in private mode. Don't run, as we might get Js errors
     if (!key) return;
-    this.removeExpiredKeys();
+    this.removeExpiredKeysThrottled();
     if (key) {
       var info: ItemWrapper<V> = store.get(key);
       if (!info) {
+        return;
+      }
+      //the throttled scan may not have removed this key yet, so check its expiration explicitly
+      if (info.exp && new Date().getTime() / 1000 - info.time > info.exp) {
+        this.remove(key);
         return;
       }
       return info.val;
