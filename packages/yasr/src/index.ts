@@ -70,6 +70,10 @@ export class Yasr extends EventEmitter {
     this.resultsEl = document.createElement("div");
     this.resultsEl.className = "yasr_results";
     this.resultsEl.id = uniqueId("resultsId");
+    //Make the results region focusable, so keyboard users can scroll it when it overflows (WCAG 2.1.1)
+    this.resultsEl.setAttribute("role", "region");
+    this.resultsEl.setAttribute("aria-label", "Query results");
+    this.resultsEl.tabIndex = 0;
     this.rootEl.appendChild(this.resultsEl);
     this.initializePlugins();
     this.drawHeader();
