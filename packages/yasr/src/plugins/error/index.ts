@@ -99,6 +99,10 @@ export default class Error implements Plugin<never> {
         el.appendChild(textContainer);
         const errTextEl = document.createElement("pre");
         addClass(errTextEl, "errorMessage");
+        //The message scrolls when it overflows, so it must be focusable for keyboard users (WCAG 2.1.1)
+        errTextEl.tabIndex = 0;
+        errTextEl.setAttribute("role", "region");
+        errTextEl.setAttribute("aria-label", "Error response");
         errTextEl.textContent = error.text;
         textContainer.appendChild(errTextEl);
       }
