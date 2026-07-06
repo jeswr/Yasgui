@@ -8,6 +8,14 @@
   span.cm-error {
     border-bottom: 2px dotted red;
   }
+  // Codemirror defaults with insufficient contrast (WCAG 1.4.3):
+  // line numbers are #999 on the #f7f7f7 gutter (2.6:1), prefixed names (string-2) are #f50 on white (2.9:1)
+  .CodeMirror-linenumber {
+    color: #666;
+  }
+  span.cm-string-2 {
+    color: #bf4500;
+  }
   .gutterErrorBar {
     width: 4px;
   }

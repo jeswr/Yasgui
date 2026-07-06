@@ -100,7 +100,8 @@ $minTabHeight: 35px;
       }
       a {
         font-weight: 600;
-        color: color.adjust(#555, $lightness: 20%);
+        // Keep a 4.5:1 contrast ratio on white for inactive tabs (WCAG 1.4.3)
+        color: color.adjust(#555, $lightness: 10%);
         font-size: 15px;
         line-height: 1.5rem;
         font-weight: 500;
@@ -121,11 +122,12 @@ $minTabHeight: 35px;
           margin-left: 7px;
           font-size: 15px;
           text-shadow: 0 1px 0 #fff;
-          opacity: 0.2;
+          // Keep a 4.5:1 contrast ratio on white (WCAG 1.4.3)
+          opacity: 0.55;
           font-weight: 700;
           padding: 2px;
           &:hover {
-            opacity: 0.5;
+            opacity: 0.8;
           }
         }
       }
