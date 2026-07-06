@@ -321,7 +321,9 @@ export class Tab extends EventEmitter {
             this.getStaticRequestConfig(),
             function customizer(objValue, srcValue) {
               if (Array.isArray(objValue) || Array.isArray(srcValue)) {
-                return [...(objValue || []), ...(srcValue || [])];
+                //Either value may not be an array (e.g. a function that returns the array, see #44).
+                //Only spread the actual arrays, so we don't try to iterate a function
+                return [...(Array.isArray(objValue) ? objValue : []), ...(Array.isArray(srcValue) ? srcValue : [])];
               }
             },
           ),
