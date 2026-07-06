@@ -19,6 +19,8 @@ SELECT * WHERE {
     highlightSelectionMatches: {
       showToken: /\w/,
     },
+    //Accessible name for the (hidden) textarea codemirror uses for keyboard input (WCAG 4.1.2)
+    screenReaderLabel: "SPARQL query editor",
     tabMode: "indent",
     lineNumbers: true,
     lineWrapping: true,

@@ -86,6 +86,8 @@ export class EndpointSelect extends EventEmitter {
     // Create field
     this.inputField = document.createElement("input");
     addClass(this.inputField, "autocomplete");
+    //Give the field an accessible name (WCAG 4.1.2), the placeholder alone is not reliable
+    this.inputField.setAttribute("aria-label", "SPARQL endpoint");
     this.inputField.value = this.value;
     autocompleteWrapper.appendChild(this.inputField);
 
